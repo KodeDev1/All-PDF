@@ -89,6 +89,11 @@ kbd { border: 1px solid #e8eaf1; border-radius: 4px; padding: 1px 5px; color: #a
 .empty-state p { margin-bottom: 17px; font-size: 12px; }
 .empty-state[hidden] { display: none; }
 .footer { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 15px; border-top: 1px solid var(--line); color: #969cad; font-size: 10px; }
+.storage-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.storage-button { padding: 5px 9px; border: 1px solid #dcd9fa; border-radius: 6px; background: white; color: var(--purple-dark); cursor: pointer; font-size: 10px; font-weight: 700; }
+.storage-button:hover { background: #f2f0ff; }
+.storage-button:focus-visible { outline: 3px solid #a69df8; outline-offset: 2px; }
+.storage-button[hidden] { display: none; }
 
 .preview-dialog { width: min(960px, calc(100% - 24px)); height: min(85vh, 850px); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 25px 80px #181a2a55; overflow: hidden; }
 .preview-dialog::backdrop { background: #16182799; backdrop-filter: blur(2px); }
@@ -114,7 +119,7 @@ kbd { border: 1px solid #e8eaf1; border-radius: 4px; padding: 1px 5px; color: #a
   .file-card { gap: 10px; padding: 10px; }
   .file-actions { gap: 0; }
   .action-button { width: 31px; height: 33px; }
-  .footer { align-items: start; flex-direction: column; justify-content: center; padding: 12px 0; gap: 5px; }
+  .footer { align-items: start; flex-direction: column; justify-content: center; padding: 12px 0; gap: 8px; }
 }
 
 @media (max-width: 390px) {

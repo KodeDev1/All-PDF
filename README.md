@@ -6,7 +6,7 @@ A lightweight, installable PDF library that saves files in your browser on this 
 
 Run the app on `localhost` (for example, `python3 -m http.server 8000`) or serve this folder from a static web host. For installation and offline use, deploy it over HTTPS (or use `localhost`), then choose **Install app** in your browser.
 
-Add PDF files to save them in this browser, search your library, preview a file, download a copy, or share it using your device's share sheet when supported. Browser storage is device- and browser-specific; clearing site data can remove saved PDFs, so keep a separate backup for important files.
+Add PDF files to save them in this browser, search your library, preview a file, download a copy, or share it using your device's share sheet when supported. File access is granted per file through the browser's file picker; the app cannot access your device files without your selection. Use **Protect saved PDFs** to ask the browser to prevent automatic cleanup of app storage, where supported. This does not prevent removal if you clear site data or uninstall/clear the browser. Keep backups of important documents.
 
 ## Deploy
 

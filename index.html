@@ -71,8 +71,11 @@
       </section>
 
       <footer class="footer">
-        <span id="storage-note">Stored only in this browser</span>
-        <span>Keep a backup of important documents.</span>
+        <div class="storage-controls">
+          <span id="storage-note" role="status" aria-live="polite">Checking browser storage…</span>
+          <button id="storage-permission" class="storage-button" type="button" hidden>Protect saved PDFs</button>
+        </div>
+        <span>Files stay in this browser. Download backups of important documents.</span>
       </footer>
     </main>
 

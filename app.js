@@ -12,6 +12,8 @@ const emptyMessage = document.querySelector("#empty-message");
 const countBadge = document.querySelector("#file-count");
 const dropZone = document.querySelector("#drop-zone");
 const toast = document.querySelector("#toast");
+const storageNote = document.querySelector("#storage-note");
+const storagePermissionButton = document.querySelector("#storage-permission");
 const previewDialog = document.querySelector("#preview-dialog");
 const previewTitle = document.querySelector("#preview-title");
 const pdfFrame = document.querySelector("#pdf-frame");
@@ -134,18 +136,47 @@ function makeAction(label, symbol, handler) {
 }
 
 async function updateStorageNote() {
-  const note = document.querySelector("#storage-note");
+  storagePermissionButton.hidden = true;
   try {
-    if (!navigator.storage?.estimate) {
-      note.textContent = "Stored only in this browser";
+    if (!navigator.storage) {
+      storageNote.textContent = "Browser storage is unavailable";
       return;
     }
-    const { usage, quota } = await navigator.storage.estimate();
-    if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
-      note.textContent = `Stored on this device · ${formatBytes(usage)} of ${formatBytes(quota)} used`;
+
+    const persisted = typeof navigator.storage.persisted === "function"
+      ? await navigator.storage.persisted()
+      : false;
+    storageNote.textContent = persisted
+      ? "Saved PDFs are protected from automatic storage cleanup"
+      : "Saved PDFs are stored in this browser";
+    storagePermissionButton.hidden = persisted || typeof navigator.storage.persist !== "function";
+
+    if (typeof navigator.storage.estimate === "function") {
+      const { usage, quota } = await navigator.storage.estimate();
+      if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
+        storageNote.textContent += ` · ${formatBytes(usage)} of ${formatBytes(quota)} used`;
+      }
     }
-  } catch {
-    note.textContent = "Stored only in this browser";
+  } catch (error) {
+    storageNote.textContent = "Could not check browser storage permissions";
+    showToast(error.message || "Could not check browser storage permissions.");
+  }
+}
+
+async function requestPersistentStorage() {
+  storagePermissionButton.disabled = true;
+  try {
+    const granted = await navigator.storage.persist();
+    if (granted) {
+      showToast("Browser storage protection is enabled for saved PDFs.");
+    } else {
+      showToast("The browser did not grant storage protection. Download backups of important PDFs.");
+    }
+    await updateStorageNote();
+  } catch (error) {
+    showToast(error.message || "Could not request storage protection. Download backups of important PDFs.");
+  } finally {
+    storagePermissionButton.disabled = false;
   }
 }
 
@@ -286,6 +317,8 @@ dropZone.addEventListener("drop", async (event) => {
   await addFiles(event.dataTransfer.files);
 });
 
+storagePermissionButton.addEventListener("click", requestPersistentStorage);
+
 document.querySelector("#close-preview").addEventListener("click", () => previewDialog.close());
 previewDialog.addEventListener("close", () => {
   pdfFrame.removeAttribute("src");
@@ -302,7 +335,7 @@ openDatabase()
     showToast(error.message || "Could not open browser storage. Try another browser or enable site storage.");
     emptyTitle.textContent = "Browser storage is unavailable";
     emptyMessage.textContent = "Allow this site to use storage, then reload to save PDFs.";
-    document.querySelector("#storage-note").textContent = "Storage unavailable";
+    storageNote.textContent = "Storage unavailable";
     fileInput.disabled = true;
   });
 

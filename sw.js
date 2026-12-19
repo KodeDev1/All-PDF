@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "all-pdf-shell-v1";
+const CACHE_NAME = "all-pdf-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
