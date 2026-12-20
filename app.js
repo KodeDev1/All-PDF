@@ -114,7 +114,7 @@ function renderFiles() {
     const actions = document.createElement("div");
     actions.className = "file-actions";
     actions.append(
-      makeAction("Preview", "▣", () => previewFile(file)),
+      makeAction("Open", "Open", () => previewFile(file)),
       makeAction("Download", "↓", () => downloadFile(file)),
       makeAction("Share", "↗", () => shareFile(file)),
       makeAction("Delete", "×", () => deleteFile(file))
@@ -128,6 +128,7 @@ function makeAction(label, symbol, handler) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "action-button";
+  if (label === "Open") button.classList.add("action-button-text");
   button.textContent = symbol;
   button.setAttribute("aria-label", `${label} PDF`);
   button.title = label;
