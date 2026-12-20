@@ -7,6 +7,21 @@
   "display": "standalone",
   "background_color": "#f6f7fb",
   "theme_color": "#f6f7fb",
+  "file_handlers": [
+    {
+      "action": "./?open-pdf",
+      "accept": {
+        "application/pdf": [".pdf"]
+      },
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "./icon.svg",

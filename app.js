@@ -194,6 +194,7 @@ async function addFiles(fileCollection) {
   const files = Array.from(fileCollection);
   let added = 0;
   const errors = [];
+  const availableFiles = [];
 
   for (const file of files) {
     if (!file.name.toLocaleLowerCase().endsWith(".pdf") || !(await isPdf(file))) {
@@ -201,11 +202,11 @@ async function addFiles(fileCollection) {
       continue;
     }
 
-    const duplicate = savedFiles.some((saved) =>
+    const duplicate = savedFiles.find((saved) =>
       saved.name === file.name && saved.size === file.size && saved.lastModified === file.lastModified
     );
     if (duplicate) {
-      errors.push(`${file.name}: already saved`);
+      availableFiles.push(duplicate);
       continue;
     }
 
@@ -221,6 +222,7 @@ async function addFiles(fileCollection) {
       };
       await requestResult(getStore("readwrite").add(record));
       savedFiles.push(record);
+      availableFiles.push(record);
       added += 1;
     } catch (error) {
       errors.push(`${file.name}: ${error?.name === "QuotaExceededError" ? "not enough browser storage" : "could not be saved"}`);
@@ -233,6 +235,7 @@ async function addFiles(fileCollection) {
   if (added && errors.length) showToast(`${added} PDF${added === 1 ? "" : "s"} saved. ${errors.join("; ")}`);
   else if (added) showToast(`${added} PDF${added === 1 ? "" : "s"} saved on this device.`);
   else if (errors.length) showToast(errors.join("; "));
+  return availableFiles;
 }
 
 function createObjectUrl(file) {
@@ -326,10 +329,11 @@ previewDialog.addEventListener("close", () => {
   previewUrl = undefined;
 });
 
-openDatabase()
+const databaseReady = openDatabase()
   .then(async (db) => {
     database = db;
     await loadFiles();
+    return true;
   })
   .catch((error) => {
     showToast(error.message || "Could not open browser storage. Try another browser or enable site storage.");
@@ -337,7 +341,30 @@ openDatabase()
     emptyMessage.textContent = "Allow this site to use storage, then reload to save PDFs.";
     storageNote.textContent = "Storage unavailable";
     fileInput.disabled = true;
+    return false;
   });
+
+if ("launchQueue" in window && typeof window.launchQueue.setConsumer === "function") {
+  window.launchQueue.setConsumer(async (launchParams) => {
+    if (!launchParams.files?.length) return;
+    if (!(await databaseReady)) {
+      showToast("Could not open the selected PDF because browser storage is unavailable.");
+      return;
+    }
+
+    const files = [];
+    for (const handle of launchParams.files) {
+      try {
+        files.push(await handle.getFile());
+      } catch {
+        showToast("Could not access a selected PDF. Choose the file again from your device.");
+      }
+    }
+
+    const availableFiles = await addFiles(files);
+    if (availableFiles.length) previewFile(availableFiles[0]);
+  });
+}
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => {

@@ -8,6 +8,8 @@ Run the app on `localhost` (for example, `python3 -m http.server 8000`) or serve
 
 Add PDF files to save them in this browser, search your library, preview a file, download a copy, or share it using your device's share sheet when supported. File access is granted per file through the browser's file picker; the app cannot access your device files without your selection. Use **Protect saved PDFs** to ask the browser to prevent automatic cleanup of app storage, where supported. This does not prevent removal if you clear site data or uninstall/clear the browser. Keep backups of important documents.
 
+On Android, install the app from a supported browser's install menu. The app declares PDF file handling, so browsers that support installed-web-app file handlers can offer All-PDF when opening a PDF; Android and browser versions decide whether it appears in **Open with**. If it is not listed, open All-PDF and use **Add PDFs** instead.
+
 ## Deploy
 
 This is a static web app with no build step or external dependencies. It can be hosted on GitHub Pages or any HTTPS static host. The service worker caches the app shell for offline use after the first visit.
